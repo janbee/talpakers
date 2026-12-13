@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BetInfoModel, getMTDates, PredictionSupabaseModel, UserSupabaseModel } from '@PlayAb/shared';
+import { BetInfoModel, getSundayToSaturdayDates, PredictionSupabaseModel, UserSupabaseModel } from '@PlayAb/shared';
 import { Dictionary } from 'lodash';
 import { SharedApiSupabase } from '@PlayAb/services';
 import { mergeMap } from 'rxjs';
@@ -12,7 +12,7 @@ const useUserBetDetails = (user: UserSupabaseModel) => {
   );
 
   useEffect(() => {
-    const { weekStart } = getMTDates();
+    const { weekStart } = getSundayToSaturdayDates();
     const subs = SharedApiSupabase.getWeeklySummaryByWeek(user._id, weekStart.toISOString())
       .pipe(
         mergeMap((res) => {

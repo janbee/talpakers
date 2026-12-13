@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { getMTDates, toMoney, UserSupabaseModel } from '@PlayAb/shared';
+import { toMoney, UserSupabaseModel } from '@PlayAb/shared';
 import useUserBetDetails from '../../hooks/useUserBetDetails';
 import { Dimmer, Loader } from 'semantic-ui-react';
 import classNames from 'classnames';
@@ -9,7 +9,6 @@ interface UserBetDetailsProps {
 }
 
 const UserBetDetailsComponent: FC<UserBetDetailsProps> = (props) => {
-  const { weekStart } = getMTDates();
   const { user } = props;
   const { predictionDictionary, loading, listStatus, betsInfo } = useUserBetDetails(user);
 

@@ -6,6 +6,12 @@ const GetWeekNumber = (date: Date) => {
 };
 
 
+/*
+ * Weeks of the year, Sunday 00:00 -> Saturday 23:59:59.999.
+ *
+ * The `mondayISO` / `mondayDate` keys are legacy names kept for call sites; the
+ * value they carry is the week start, which is now a Sunday.
+ */
 const GetWeeksOfYear = (year: number): Array<{
   mondayISO: string; sundayISO: string; mondayDate: Date; sundayDate: Date; weekNumber: number
 }> => {
@@ -13,30 +19,24 @@ const GetWeeksOfYear = (year: number): Array<{
 
   const dates = [];
   const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
-  const firstMonday = new Date(firstDayOfYear);
+  const firstSunday = new Date(firstDayOfYear);
 
 
-  // Adjust to find the first Monday of the year
-  const dayOfWeek = firstMonday.getUTCDay();
-  const diffToMonday = (dayOfWeek === 0 ? 6 : dayOfWeek - 1); // If it's Sunday, move to the next Monday
-  firstMonday.setUTCDate(firstMonday.getUTCDate() + (dayOfWeek === 0 ? 1 : -diffToMonday));
+  // Walk back to the Sunday that opens the first Sun-Sat week of the year.
+  firstSunday.setUTCDate(firstSunday.getUTCDate() - firstSunday.getUTCDay());
 
-console.log('gaga-------------------------------firstMonday------',firstMonday );
-  // Iterate through the year to get each Monday and Sunday
-  for (let date = new Date(firstMonday); date.getUTCFullYear() <= year; date.setUTCDate(date.getUTCDate() + 7)) {
-
-    console.log('gaga------------------------------firstDayOfYear-------',date.getUTCFullYear() );
+  // Iterate through the year to get each Sunday and Saturday
+  for (let date = new Date(firstSunday); date.getUTCFullYear() <= year; date.setUTCDate(date.getUTCDate() + 7)) {
 
     const mondayStart = new Date(date);
-    mondayStart.setUTCHours(0, 0, 0, 0); // Start of the day (Monday)
+    mondayStart.setUTCHours(0, 0, 0, 0); // Start of the day (Sunday)
 
     const sundayEnd = new Date(date);
     sundayEnd.setUTCDate(sundayEnd.getUTCDate() + 6);
-    sundayEnd.setUTCHours(23, 59, 59, 999); // End of the day (Sunday)
+    sundayEnd.setUTCHours(23, 59, 59, 999); // End of the day (Saturday)
 
-    // Check if Sunday is still within the current year
+    // Check if Saturday is still within the current year
     if (sundayEnd.getUTCFullYear() !== year) {
-      console.log('gaga-------------------1111------------------', );
       break;
     }
 

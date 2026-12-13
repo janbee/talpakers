@@ -5,7 +5,15 @@ import { ButtonProps } from 'semantic-ui-react/dist/commonjs/elements/Button/But
 import { orderBy, sum, sumBy } from 'lodash';
 import { UserColumnSortModel, UserStatusModel } from '../../../api/rxjs-client/models/custom.models';
 import { GetUserStatusUtil } from '../../../common/utils';
-import { getMTDates, getWithExpiry, setWithExpiry, UserSupabaseModel, WithdrawalModel } from '@PlayAb/shared';
+import {
+  getLastSundayToSaturdayDates,
+  getMTDates,
+  getSundayToSaturdayDates,
+  getWithExpiry,
+  setWithExpiry,
+  UserSupabaseModel,
+  WithdrawalModel,
+} from '@PlayAb/shared';
 import { SharedApiSupabase } from '@PlayAb/services';
 import { CheckboxProps } from 'semantic-ui-react/dist/commonjs/modules/Checkbox/Checkbox';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -34,13 +42,23 @@ const useUserList = () => {
     setSelectedUsers(newMap);
   }, [location.pathname]);
 
-  const dates = useMemo(() => getMTDates(), []);
+  // Sun-Sat week: weekStart/weekEnd and lastWeekStart come from the Sun-Sat helpers,
+  // the rest (fromNow, isWithinTomorrow, ...) still comes from getMTDates().
+  const dates = useMemo(() => {
+    const lastWeek = getLastSundayToSaturdayDates();
+    return {
+      ...getMTDates(),
+      ...getSundayToSaturdayDates(),
+      lastWeekStart: lastWeek.weekStart,
+      lastWeekEnd: lastWeek.weekEnd,
+    };
+  }, []);
 
   const handlePaidCheck = React.useCallback((transactionId: string, checked: boolean) => {
     setPaidCheck((prev) => {
       const next = { ...prev, [transactionId]: checked };
       if (!checked) delete next[transactionId];
-      const { weekEnd } = getMTDates();
+      const { weekEnd } = getSundayToSaturdayDates();
       const msUntilWeekEnd = weekEnd.getTime() - Date.now();
       setWithExpiry(PaidCheck, next, msUntilWeekEnd);
       return next;

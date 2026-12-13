@@ -6,7 +6,16 @@ import classNames from 'classnames';
 import { GetColorUtil, GetUserStatusUtil } from '../../../../common/utils';
 import { StrictTableCellProps } from 'semantic-ui-react/dist/commonjs/collections/Table/TableCell';
 import dayjs from 'dayjs';
-import { ALBERTA_TIMEZONE, convertToMT, getMTDates, toMoney, UserSupabaseModel } from '@PlayAb/shared';
+import {
+  ALBERTA_TIMEZONE,
+  convertToMT,
+  getLastSundayToSaturdayDates,
+  getMTDates,
+  getSundayToSaturdayDates,
+  isWithinSundayToSaturdayWeek,
+  toMoney,
+  UserSupabaseModel,
+} from '@PlayAb/shared';
 import UserBetDetails from '../user-bet-details/UserBetDetails';
 import { toPascalCase } from '@react-native-community/cli-platform-android/build/commands/runAndroid/toPascalCase';
 import { sumBy } from 'lodash';
@@ -19,7 +28,7 @@ interface UserTableCellProps extends StrictTableCellProps {
 
 export const AppBuildCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart, weekEnd } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
 
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
   const withdrawal = weeklySummary?.data.withdrawals?.[0];
@@ -167,7 +176,7 @@ export const VersionCell: FC<UserTableCellProps> = (props) => {
 
 export const WeeklySummaryCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
 
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
 
@@ -213,7 +222,7 @@ export const WeeklySummaryCell: FC<UserTableCellProps> = (props) => {
 
 export const WeeklyProgressCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
   const totalStaked = weeklySummary?.data.totalStaked || 0;
 
@@ -234,7 +243,7 @@ export const WeeklyProgressCell: FC<UserTableCellProps> = (props) => {
 
 export const BetsCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
   const bets = {
     open: weeklySummary?.data.openBets ?? 0,
@@ -307,7 +316,7 @@ export const NextWithdrawalCell: FC<UserTableCellProps> = (props) => {
 
 export const BetRestrictedCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
 
   const weeklySummary = user.data.weeklySummary?.find((item) => {
     return item.data.weekStart === weekStart.toISOString();
@@ -330,8 +339,7 @@ export const BetRestrictedCell: FC<UserTableCellProps> = (props) => {
 /*export const MongoFailedUpdate: FC<UserTableCellProps> = (props) => {
   const { user } = props;
 
-  const { isWithinThisWeek } = getMTDates();
-  const isNewWeek = !isWithinThisWeek(user?.data?.weeklyStatus?.startDate);
+  const isNewWeek = !isWithinSundayToSaturdayWeek(user?.data?.weeklyStatus?.startDate);
   const hasFailedUpdates = isNewWeek ? null : user.data.weeklyStatus?.mongoUpdateFailed === true;
 
   return (
@@ -343,7 +351,8 @@ export const BetRestrictedCell: FC<UserTableCellProps> = (props) => {
 
 export const BonusCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart, lastWeekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
+  const { weekStart: lastWeekStart } = getLastSundayToSaturdayDates();
   const weeklySummary = user.data.weeklySummary?.find((item) => {
     return item.data.weekStart === weekStart.toISOString();
   });
@@ -403,7 +412,8 @@ export const BonusCell: FC<UserTableCellProps> = (props) => {
 
 export const LastWeekWinningsCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { lastWeekStart, weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
+  const { weekStart: lastWeekStart } = getLastSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
   const lastWeekSummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === lastWeekStart.toISOString());
 
@@ -588,7 +598,7 @@ export const LifetimeLossCell: FC<UserTableCellProps> = (props) => {
 
 export const FreeBetCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
 
   const freeBets = weeklySummary?.data?.freeBets || [];
@@ -647,7 +657,7 @@ export const LastLoginCell: FC<UserTableCellProps> = (props) => {
 
 export const ActiveCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
 
   const date = user.updatedAt || user.createdAt || new Date();

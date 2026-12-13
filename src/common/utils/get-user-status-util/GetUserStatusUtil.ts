@@ -1,9 +1,9 @@
 import { UserStatusModel } from '../../../api';
 import dayjs from 'dayjs';
-import { getMTDates, UserSupabaseModel } from '@PlayAb/shared';
+import { getSundayToSaturdayDates, isWithinSundayToSaturdayWeek, UserSupabaseModel } from '@PlayAb/shared';
 
 const GetUserStatusUtilComponent = (user: UserSupabaseModel) => {
-  const { weekStart } = getMTDates();
+  const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
 
   const isDone = weeklySummary?.data.done === true;
@@ -18,7 +18,7 @@ const GetUserStatusUtilComponent = (user: UserSupabaseModel) => {
     isIdle = true;
   }
 
-  const waiting = !getMTDates().isWithinThisWeek(weeklySummary?.data.weekStart);
+  const waiting = !isWithinSundayToSaturdayWeek(weeklySummary?.data.weekStart);
   const isWaiting = waiting || isIdle || weeklySummary?.data.done === undefined;
 
   if (isWaiting) {
