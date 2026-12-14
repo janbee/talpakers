@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getMTDates, ISODateString } from '@PlayAb/shared';
+import { dayStartOfSundayToSaturdayWeek, ISODateString } from '@PlayAb/shared';
 import { PredictionStore } from '../store/PredictionStore';
 import { PredictionStatusModel } from '../../../api/rxjs-client/models/custom.models';
 
 const usePredictionFilter = () => {
   const [selectedDay, setSelectedDay] = useState('');
-  const daysOfWeek = useMemo(() => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], []);
+  // Sun-Sat week order.
+  const daysOfWeek = useMemo(() => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], []);
   const [listStatus, setListStatus] = useState<PredictionStatusModel>({} as PredictionStatusModel);
 
   useEffect(() => {
@@ -27,9 +28,9 @@ const usePredictionFilter = () => {
 
   const handleDayClick = useCallback(
     (day: string) => {
-      const { dayStartOfWeekDay } = getMTDates();
       const getDay = selectedDay === day ? '' : day;
-      const dayStartOfWeek = dayStartOfWeekDay(getDay);
+      // Deselecting falls back to today, which the store expects as undefined.
+      const dayStartOfWeek = getDay ? dayStartOfSundayToSaturdayWeek(getDay) : undefined;
       setSelectedDay(getDay);
       PredictionStore.reload(dayStartOfWeek);
     },
