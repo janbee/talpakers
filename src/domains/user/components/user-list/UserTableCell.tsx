@@ -497,7 +497,7 @@ export const LottoTicketsCell: FC<UserTableCellProps> = (props) => {
                 <div className={'flex flex-row justify-between gap-x-6 items-center'}>
                   <span className={'flex flex-row items-center gap-x-2 whitespace-nowrap'}>
                     <span className={'font-semibold'}>{ticket.GameName}</span>
-                    <span className={'text-green-dark font-medium'}>{toMoney(price, 2)}</span>
+                    <span className={'text-green-light font-medium'}>{toMoney(price, 2)}</span>
                     {ticket.AddOnValue === 'Yes' && (
                       <span className={'text-[10px] text-neutral-400'}>(+EXTRA)</span>
                     )}
