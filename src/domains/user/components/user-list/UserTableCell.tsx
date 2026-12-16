@@ -442,6 +442,26 @@ export const LottoTicketsCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
   const tickets = Array.isArray(user.data.lottoTickets) ? user.data.lottoTickets : [];
 
+  const LOTTO_PRICES: Record<string, number> = {
+    Lotto649: 3,
+    LottoMax: 6,
+    DailyGrand: 3,
+    WesternMax: 2,
+    Western649: 1,
+  };
+
+  const getTicketPrice = (ticket: any): number => {
+    if (ticket.IsFreeGame) return 0;
+    if (ticket.TotalTicketGameCost > 0) return ticket.TotalTicketGameCost;
+
+    const basePrice = LOTTO_PRICES[ticket.CSGameCode] ?? 0;
+    const extraPrice = ticket.AddOnValue === 'Yes' ? 1 : 0;
+    const lines = ticket.NumberOfLines ?? (Array.isArray(ticket.Lines) ? ticket.Lines.length : 1);
+    const draws = ticket.NumberOfTicketDraws ?? 1;
+
+    return (basePrice + extraPrice) * lines * draws;
+  };
+
   return (
     <TableCell className={'relative md:hidden'} textAlign={'center'}>
       <Popup
@@ -465,6 +485,8 @@ export const LottoTicketsCell: FC<UserTableCellProps> = (props) => {
             const selections = (Array.isArray(ticket.Lines) ? ticket.Lines : []).flatMap(
               (line) => line.PlayerSelection?.LinesSelections ?? []
             );
+            const price = getTicketPrice(ticket);
+
             return (
               <div
                 key={`${ticket.TicketId}-${index}`}
@@ -473,7 +495,13 @@ export const LottoTicketsCell: FC<UserTableCellProps> = (props) => {
                 })}
               >
                 <div className={'flex flex-row justify-between gap-x-6 items-center'}>
-                  <span className={'font-semibold whitespace-nowrap'}>{ticket.GameName}</span>
+                  <span className={'flex flex-row items-center gap-x-2 whitespace-nowrap'}>
+                    <span className={'font-semibold'}>{ticket.GameName}</span>
+                    <span className={'text-green-dark font-medium'}>{toMoney(price, 2)}</span>
+                    {ticket.AddOnValue === 'Yes' && (
+                      <span className={'text-[10px] text-neutral-400'}>(+EXTRA)</span>
+                    )}
+                  </span>
                   <span className={'text-neutral-400 whitespace-nowrap'}>
                     {dayjs(ticket.DrawDate).format('MMM D, YYYY h:mm A')}
                   </span>
