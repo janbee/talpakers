@@ -224,7 +224,9 @@ export const WeeklyProgressCell: FC<UserTableCellProps> = (props) => {
   const { user } = props;
   const { weekStart } = getSundayToSaturdayDates();
   const weeklySummary = user?.data.weeklySummary?.find((item) => item.data.weekStart === weekStart.toISOString());
-  const totalStaked = weeklySummary?.data.totalStaked || 0;
+  const totalSettledBets = weeklySummary?.data.totalSettledBets || 0;
+  const totalOpenBets = weeklySummary?.data.totalOpenBets || 0;
+  const totalStaked = totalSettledBets + totalOpenBets;
 
   return (
     <TableCell className={'md:w-full'} textAlign={'center'}>
@@ -234,7 +236,7 @@ export const WeeklyProgressCell: FC<UserTableCellProps> = (props) => {
         precision={0}
         value={Math.floor(totalStaked)}
         progress={'percent'}
-        total={500}
+        total={1000}
         label={toMoney(totalStaked)}
       />
     </TableCell>
